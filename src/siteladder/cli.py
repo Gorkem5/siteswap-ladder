@@ -39,7 +39,7 @@ def cmd_states(args):
     except SiteswapError as e:
         print(f"error: {e}", file=sys.stderr)
         return 1
-    print(f"beat  throw  state")
+    print("beat  throw  state")
     for i, st in enumerate(seq):
         print(f"{i:>4}  {p.beat_text(i):>5}  {state_text(st)}")
     return 0
@@ -121,12 +121,12 @@ def build_parser():
     s.add_argument("pattern")
     s.set_defaults(func=cmd_states)
 
-    l = sub.add_parser("ladder", help="draw a ladder diagram as SVG")
-    l.add_argument("pattern")
-    l.add_argument("-o", "--output", help="output file (default: stdout)")
-    l.add_argument("--title", help="heading instead of the siteswap")
-    l.add_argument("--mono", action="store_true", help="black dashes instead of colours")
-    l.set_defaults(func=cmd_ladder)
+    ld = sub.add_parser("ladder", help="draw a ladder diagram as SVG")
+    ld.add_argument("pattern")
+    ld.add_argument("-o", "--output", help="output file (default: stdout)")
+    ld.add_argument("--title", help="heading instead of the siteswap")
+    ld.add_argument("--mono", action="store_true", help="black dashes instead of colours")
+    ld.set_defaults(func=cmd_ladder)
 
     sh = sub.add_parser("sheet", help="make A4 practice sheet(s) from a patterns file")
     sh.add_argument("file")
