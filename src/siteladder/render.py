@@ -21,6 +21,7 @@ def arc_style(ball, mono):
     return f'stroke="{COLORS[ball % len(COLORS)]}"'
 
 
+# TODO: sync patterns would need a different hand model (see issue #9)
 def display_beats(p):
     """How many beats to draw: odd periods swap hands each time round so need two."""
     return p.period if p.period % 2 == 0 else p.period * 2

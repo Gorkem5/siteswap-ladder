@@ -47,6 +47,7 @@ def _cell(p, name, x, y, w, h, uid, mono=False):
     out.append(f'<text x="{x + 4}" y="{y + 8}" font-size="7" font-weight="bold">'
                f'{escape(p.text)}</text>')
     if name:
+        # FIXME: long names run into the siteswap text, should truncate or shrink
         out.append(f'<text x="{x + w - 4}" y="{y + 7.5}" font-size="3.6" text-anchor="end" '
                    f'fill="#444">{escape(name)}</text>')
     kind = "prime" if is_prime(p) else "composite"
