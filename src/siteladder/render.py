@@ -9,6 +9,18 @@ COLORS = ["#d55e00", "#0072b2", "#009e73", "#cc79a7", "#e69f00", "#56b4e9",
           "#7a5195", "#444444"]
 
 
+# stroke-dasharray per ball for --mono, solid first
+DASHES = ["", "2.4 1.2", "0.6 1", "3 1 0.6 1", "5 1.5", "1.2 1.2", "4 1 1 1 1 1", "0.4 0.8"]
+
+
+def arc_style(ball, mono):
+    if mono:
+        dash = DASHES[ball % len(DASHES)]
+        extra = f' stroke-dasharray="{dash}"' if dash else ""
+        return f'stroke="#111"{extra}'
+    return f'stroke="{COLORS[ball % len(COLORS)]}"'
+
+
 def display_beats(p):
     """How many beats to draw: odd periods swap hands each time round so need two."""
     return p.period if p.period % 2 == 0 else p.period * 2
@@ -18,7 +30,7 @@ def _f(x):
     return f"{x:.2f}".rstrip("0").rstrip(".")
 
 
-def ladder_group(p, x, y, w, h, uid=0, title=True):
+def ladder_group(p, x, y, w, h, uid=0, title=True, mono=False):
     """Return (svg fragment, rows) for a ladder drawn in the box x,y,w,h.
 
     uid just has to be different for every ladder on one page (clip path id).
@@ -59,7 +71,6 @@ def ladder_group(p, x, y, w, h, uid=0, title=True):
         seen[(th.beat, th.height)] = nth + 1
         xa, ya = hand_x(th.beat) + nth * 1.4, row_y(th.beat)
         xb, yb = hand_x(th.land) + nth * 1.4, row_y(th.land)
-        color = COLORS[th.ball % len(COLORS)]
         if th.height % 2:
             ym = (ya + yb) / 2
             d = f"M{_f(xa)} {_f(ya)} C{_f(xa)} {_f(ym)} {_f(xb)} {_f(ym)} {_f(xb)} {_f(yb)}"
@@ -69,7 +80,7 @@ def ladder_group(p, x, y, w, h, uid=0, title=True):
             k = (yb - ya) * 0.12
             d = (f"M{_f(xa)} {_f(ya)} C{_f(xa + bulge)} {_f(ya + k)} "
                  f"{_f(xb + bulge)} {_f(yb - k)} {_f(xb)} {_f(yb)}")
-        out.append(f'<path d="{d}" stroke="{color}"/>')
+        out.append(f'<path d="{d}" {arc_style(th.ball, mono)}/>')
     out.append("</g>")
 
     # dots, beat numbers and throw labels
@@ -91,7 +102,7 @@ def ladder_group(p, x, y, w, h, uid=0, title=True):
     return "\n".join(out), L
 
 
-def ladder_svg(p, title=None, width=100.0):
+def ladder_svg(p, title=None, width=100.0, mono=False):
     """A standalone SVG document for one pattern."""
     L = display_beats(p)
     head = 16
@@ -99,7 +110,7 @@ def ladder_svg(p, title=None, width=100.0):
     height = head + 7 + L * dy + 3
     heading = escape(title or p.text)
     sub = f"{p.balls()} balls, period {p.period}, start {state_text(initial_state(p))}"
-    body, _ = ladder_group(p, 0, head, width, height - head)
+    body, _ = ladder_group(p, 0, head, width, height - head, mono=mono)
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{_f(width)}mm" '
             f'height="{_f(height)}mm" viewBox="0 0 {_f(width)} {_f(height)}" '
             'font-family="Helvetica, Arial, sans-serif">\n'

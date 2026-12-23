@@ -48,7 +48,7 @@ def cmd_states(args):
 def cmd_ladder(args):
     try:
         p = parse(args.pattern)
-        svg = ladder_svg(p, title=args.title)
+        svg = ladder_svg(p, title=args.title, mono=args.mono)
     except SiteswapError as e:
         print(f"error: {e}", file=sys.stderr)
         return 1
@@ -94,7 +94,8 @@ def cmd_sheet(args):
     if not entries:
         print("error: no usable patterns in file", file=sys.stderr)
         return 1
-    pages = build_sheets(entries, title=args.title, cols=args.cols, rows=args.rows)
+    pages = build_sheets(entries, title=args.title, cols=args.cols, rows=args.rows,
+                         mono=args.mono)
     base = args.output
     stem = base[:-4] if base.endswith(".svg") else base
     per_page = args.cols * args.rows
@@ -124,6 +125,7 @@ def build_parser():
     l.add_argument("pattern")
     l.add_argument("-o", "--output", help="output file (default: stdout)")
     l.add_argument("--title", help="heading instead of the siteswap")
+    l.add_argument("--mono", action="store_true", help="black dashes instead of colours")
     l.set_defaults(func=cmd_ladder)
 
     sh = sub.add_parser("sheet", help="make A4 practice sheet(s) from a patterns file")
@@ -132,6 +134,7 @@ def build_parser():
     sh.add_argument("--title", default="Siteswap practice")
     sh.add_argument("--cols", type=int, default=2)
     sh.add_argument("--rows", type=int, default=3)
+    sh.add_argument("--mono", action="store_true", help="black dashes instead of colours")
     sh.set_defaults(func=cmd_sheet)
 
     g = sub.add_parser("list", help="list all siteswaps for b balls, period n, max height h")
