@@ -22,15 +22,15 @@ class Pattern:
     def period(self):
         return len(self.beats)
 
+    def beat_text(self, i):
+        beat = self.beats[i % self.period]
+        if len(beat) == 1:
+            return throw_char(beat[0])
+        return "[" + "".join(throw_char(t) for t in beat) + "]"
+
     @property
     def text(self):
-        out = []
-        for beat in self.beats:
-            if len(beat) == 1:
-                out.append(throw_char(beat[0]))
-            else:
-                out.append("[" + "".join(throw_char(t) for t in beat) + "]")
-        return "".join(out)
+        return "".join(self.beat_text(i) for i in range(self.period))
 
     @property
     def max_height(self):
@@ -52,10 +52,31 @@ def parse(text):
     if not text:
         raise SiteswapError("empty pattern")
     beats = []
+    group = None  # throws of the multiplex we're inside, or None
     for pos, ch in enumerate(text):
-        if ch not in ALPHABET:
+        if ch == "[":
+            if group is not None:
+                raise SiteswapError(f"nested '[' at position {pos}")
+            group = []
+        elif ch == "]":
+            if group is None:
+                raise SiteswapError(f"']' without '[' at position {pos}")
+            if not group:
+                raise SiteswapError(f"empty [] at position {pos}")
+            if 0 in group:
+                raise SiteswapError(f"0 inside [] makes no sense (position {pos})")
+            beats.append(tuple(sorted(group, reverse=True)))
+            group = None
+        elif ch in ALPHABET:
+            h = ALPHABET.index(ch)
+            if group is None:
+                beats.append((h,))
+            else:
+                group.append(h)
+        else:
             raise SiteswapError(f"unexpected character {ch!r} at position {pos}")
-        beats.append((ALPHABET.index(ch),))
+    if group is not None:
+        raise SiteswapError("missing ']'")
     return Pattern(tuple(beats))
 
 

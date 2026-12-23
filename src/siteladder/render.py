@@ -2,7 +2,6 @@
 
 from xml.sax.saxutils import escape
 
-from .siteswap import throw_char
 from .state import initial_state, state_text, track
 
 # Okabe-Ito-ish, no yellow because it vanishes on paper
@@ -53,9 +52,13 @@ def ladder_group(p, x, y, w, h, uid=0, title=True):
 
     out.append(f'<g clip-path="url(#{clip_id})" fill="none" stroke-width="0.6" '
                'stroke-linecap="round">')
+    seen = {}
     for th in lead_in + throws:
-        xa, ya = hand_x(th.beat), row_y(th.beat)
-        xb, yb = hand_x(th.land), row_y(th.land)
+        # same height twice from one hand (e.g. [44]): nudge the later arcs sideways
+        nth = seen.get((th.beat, th.height), 0)
+        seen[(th.beat, th.height)] = nth + 1
+        xa, ya = hand_x(th.beat) + nth * 1.4, row_y(th.beat)
+        xb, yb = hand_x(th.land) + nth * 1.4, row_y(th.land)
         color = COLORS[th.ball % len(COLORS)]
         if th.height % 2:
             ym = (ya + yb) / 2
@@ -79,9 +82,7 @@ def ladder_group(p, x, y, w, h, uid=0, title=True):
             out.append(f'<circle cx="{_f(cx)}" cy="{_f(cy)}" r="0.7" fill="none" '
                        'stroke="#888" stroke-width="0.3"/>')
         out.append(f'<text x="{_f(x + 1)}" y="{_f(cy + 1)}" font-size="2.6" fill="#999">{b}</text>')
-        label = "".join(throw_char(t) for t in p.beats[b % p.period])
-        if len(p.beats[b % p.period]) > 1:
-            label = "[" + label + "]"
+        label = p.beat_text(b)
         out.append(f'<text x="{_f(x + w - 1)}" y="{_f(cy + 1.4)}" font-size="3.6" '
                    f'text-anchor="end" font-weight="bold" fill="#222">{escape(label)}</text>')
     return "\n".join(out), L

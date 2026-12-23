@@ -58,6 +58,19 @@ def test_track_with_zeros():
     assert all(t.land >= 0 for t in lead)
 
 
+def test_multiplex_state_and_tracking():
+    p = parse("[34]1")
+    st = initial_state(p)
+    assert st == (2, 1, 1, 0)
+    lead, throws = track(p, 4)
+    assert len(lead) == 4
+    assert len(throws) == 6
+    # every ball that lands is thrown again on that beat
+    for t in throws:
+        if t.land < 4:
+            assert any(u.ball == t.ball and u.beat == t.land for u in throws)
+
+
 def test_next_state_mismatch():
     with pytest.raises(SiteswapError):
         next_state((1, 1, 1), (3, 3))

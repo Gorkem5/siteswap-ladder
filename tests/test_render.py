@@ -40,6 +40,12 @@ def test_arc_ends_on_landing_row():
         assert abs(k - round(k)) < 0.01
 
 
+def test_equal_multiplex_arcs_dont_overlap():
+    p = parse("[33]")
+    ds = [el.get("d") for el in paths(ladder_svg(p))]
+    assert len(ds) == len(set(ds))
+
+
 def test_well_formed_and_title_escaped():
     svg = ladder_svg(parse("441"), title="a <b> & c")
     root = ET.fromstring(svg)
