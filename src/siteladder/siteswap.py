@@ -48,7 +48,7 @@ class Pattern:
 
 
 def parse(text):
-    text = text.strip().lower()
+    text = "".join(text.split()).lower()
     if not text:
         raise SiteswapError("empty pattern")
     beats = []
@@ -63,6 +63,8 @@ def problems(p):
     """List of human readable reasons the pattern can't be juggled (empty if fine)."""
     out = []
     n = p.period
+    if p.total() == 0:
+        return ["no balls at all"]
     if p.balls() is None:
         out.append(f"throws add up to {p.total()}, not a multiple of the period {n}, "
                    "so the average isn't a whole number of balls")

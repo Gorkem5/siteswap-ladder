@@ -30,8 +30,18 @@ def test_balls():
 
 
 def test_valid_patterns():
-    for s in ["3", "441", "531", "51", "423", "97531", "0"]:
+    for s in ["3", "441", "531", "51", "423", "97531", "50505"]:
         assert is_valid(parse(s)), s
+
+
+def test_zero_pattern_is_not_juggleable():
+    assert not is_valid(parse("0"))
+    assert not is_valid(parse("000"))
+
+
+def test_whitespace_and_case():
+    assert parse(" 5 3 1 ").text == "531"
+    assert parse("B97").text == "b97"
 
 
 def test_collision():
