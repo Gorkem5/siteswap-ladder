@@ -39,6 +39,26 @@ def test_zero_pattern_is_not_juggleable():
     assert not is_valid(parse("000"))
 
 
+def test_multiplex_parse():
+    p = parse("[34]1")
+    assert p.beats == ((4, 3), (1,))
+    assert p.period == 2
+    assert p.balls() == 4
+    assert p.text == "[43]1"
+    assert is_valid(p)
+    assert parse("[3]").text == "3"
+
+
+def test_multiplex_errors():
+    for bad in ["[]", "[30]", "[[3]]", "3]", "[3", "[34"]:
+        with pytest.raises(SiteswapError):
+            parse(bad)
+
+
+def test_multiplex_collision():
+    assert problems(parse("[34]2"))
+
+
 def test_whitespace_and_case():
     assert parse(" 5 3 1 ").text == "531"
     assert parse("B97").text == "b97"
