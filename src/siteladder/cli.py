@@ -61,7 +61,7 @@ def cmd_ladder(args):
 
 def cmd_list(args):
     try:
-        found = generate(args.balls, args.period, args.max, args.min, args.primes)
+        found = generate(args.balls, args.period, args.max, args.min, args.primes, args.limit)
     except ValueError as e:
         print(f"error: {e}", file=sys.stderr)
         return 1
@@ -102,6 +102,7 @@ def build_parser():
     g.add_argument("-m", "--max", type=int, required=True, help="highest throw")
     g.add_argument("--min", type=int, default=0, help="lowest throw (1 drops patterns with 0s)")
     g.add_argument("--primes", action="store_true", help="only prime patterns")
+    g.add_argument("--limit", type=int, help="stop after this many patterns")
     g.add_argument("--info", action="store_true", help="add prime/composite and start state")
     g.set_defaults(func=cmd_list)
     return ap

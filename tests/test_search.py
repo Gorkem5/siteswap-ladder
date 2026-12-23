@@ -1,3 +1,5 @@
+import pytest
+
 from siteladder.search import generate
 from siteladder.siteswap import is_valid
 
@@ -33,6 +35,21 @@ def test_primes_only():
 
 def test_period_one():
     assert texts(balls=4, period=1, max_height=6) == ["4"]
+
+
+def test_limit():
+    assert len(generate(5, 8, 10, limit=7)) == 7
+    # the huge one returns quickly now
+    assert len(generate(7, 10, 14, limit=3)) == 3
+
+
+def test_bad_arguments():
+    with pytest.raises(ValueError):
+        generate(3, 3, 40)
+    with pytest.raises(ValueError):
+        generate(3, 3, 5, min_height=6)
+    with pytest.raises(ValueError):
+        generate(0, 3, 5)
 
 
 def test_min_height_drops_zeros():
