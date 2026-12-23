@@ -41,7 +41,7 @@ def read_patterns(text):
     return entries, warnings
 
 
-def _cell(p, name, x, y, w, h, uid):
+def _cell(p, name, x, y, w, h, uid, mono=False):
     out = [f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="2" fill="none" '
            'stroke="#ccc" stroke-width="0.3"/>']
     out.append(f'<text x="{x + 4}" y="{y + 8}" font-size="7" font-weight="bold">'
@@ -52,12 +52,12 @@ def _cell(p, name, x, y, w, h, uid):
     kind = "prime" if is_prime(p) else "composite"
     info = f"{p.balls()} balls, period {p.period}, {kind}, start {state_text(initial_state(p))}"
     out.append(f'<text x="{x + 4}" y="{y + 12.5}" font-size="2.8" fill="#666">{escape(info)}</text>')
-    body, _ = ladder_group(p, x, y + 13, w, h - 14, uid=uid)
+    body, _ = ladder_group(p, x, y + 13, w, h - 14, uid=uid, mono=mono)
     out.append(body)
     return "\n".join(out)
 
 
-def build_sheets(entries, title="Siteswap practice", cols=2, rows=3):
+def build_sheets(entries, title="Siteswap practice", cols=2, rows=3, mono=False):
     """Return a list of SVG documents, one per A4 page."""
     per_page = cols * rows
     cell_w = (PAGE_W - 2 * MARGIN - (cols - 1) * GAP) / cols
@@ -79,7 +79,7 @@ def build_sheets(entries, title="Siteswap practice", cols=2, rows=3):
             x = MARGIN + c * (cell_w + GAP)
             y = MARGIN + HEAD + r * (cell_h + GAP)
             parts.append(_cell(p, name, round(x, 2), round(y, 2), round(cell_w, 2),
-                               round(cell_h, 2), uid=pg * per_page + i))
+                               round(cell_h, 2), uid=pg * per_page + i, mono=mono))
         parts.append("</svg>")
         pages.append("\n".join(parts) + "\n")
     return pages

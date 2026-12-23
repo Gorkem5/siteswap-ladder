@@ -46,6 +46,15 @@ def test_equal_multiplex_arcs_dont_overlap():
     assert len(ds) == len(set(ds))
 
 
+def test_mono_has_no_colours_and_uses_dashes():
+    svg = ladder_svg(parse("531"), mono=True)
+    assert "#d55e00" not in svg
+    assert "stroke-dasharray" in svg
+    # the colour version has no dashes on arcs
+    assert "stroke-dasharray" not in ladder_svg(parse("531"))
+    ET.fromstring(svg)
+
+
 def test_well_formed_and_title_escaped():
     svg = ladder_svg(parse("441"), title="a <b> & c")
     root = ET.fromstring(svg)
