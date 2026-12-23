@@ -26,6 +26,20 @@ def test_one_arc_per_throw():
     assert len(paths(svg)) == len(lead) + len(throws)
 
 
+def test_arc_ends_on_landing_row():
+    # 441: every arc should end at a row centre (y0 + (beat + .5) * dy)
+    p = parse("441")
+    svg = ladder_svg(p)
+    ys = set()
+    for el in paths(svg):
+        last = el.get("d").split()[-1]
+        ys.add(float(last))
+    # y0 = 16 + 7 = 23, dy = 9; 6 rows -> centres at 27.5, 36.5, ...
+    for y in ys:
+        k = (y - 23) / 9 - 0.5
+        assert abs(k - round(k)) < 0.01
+
+
 def test_well_formed_and_title_escaped():
     svg = ladder_svg(parse("441"), title="a <b> & c")
     root = ET.fromstring(svg)

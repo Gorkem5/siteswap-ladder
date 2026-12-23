@@ -9,8 +9,6 @@ from .state import initial_state, state_text, track
 COLORS = ["#d55e00", "#0072b2", "#009e73", "#cc79a7", "#e69f00", "#56b4e9",
           "#7a5195", "#444444"]
 
-_clip_counter = [0]
-
 
 def display_beats(p):
     """How many beats to draw: odd periods swap hands each time round so need two."""
@@ -21,12 +19,14 @@ def _f(x):
     return f"{x:.2f}".rstrip("0").rstrip(".")
 
 
-def ladder_group(p, x, y, w, h, title=True):
-    """Return (svg fragment, rows) for a ladder drawn in the box x,y,w,h."""
+def ladder_group(p, x, y, w, h, uid=0, title=True):
+    """Return (svg fragment, rows) for a ladder drawn in the box x,y,w,h.
+
+    uid just has to be different for every ladder on one page (clip path id).
+    """
     L = display_beats(p)
     lead_in, throws = track(p, L)
-    _clip_counter[0] += 1
-    clip_id = f"clip{_clip_counter[0]}"
+    clip_id = f"clip{uid}"
 
     top = 7 if title else 4
     foot = 3
@@ -61,7 +61,7 @@ def ladder_group(p, x, y, w, h, title=True):
             ym = (ya + yb) / 2
             d = f"M{_f(xa)} {_f(ya)} C{_f(xa)} {_f(ym)} {_f(xb)} {_f(ym)} {_f(xb)} {_f(yb)}"
         else:
-            side = 1 if xa == xr else -1
+            side = 1 if th.hand == 0 else -1
             bulge = side * (4 + min(th.height, 12) * 0.9)
             k = (yb - ya) * 0.12
             d = (f"M{_f(xa)} {_f(ya)} C{_f(xa + bulge)} {_f(ya + k)} "
