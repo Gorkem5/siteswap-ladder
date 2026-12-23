@@ -1,0 +1,44 @@
+import pytest
+
+from siteladder.siteswap import SiteswapError, parse, problems, is_valid
+
+
+def test_parse_digits():
+    p = parse("531")
+    assert p.beats == ((5,), (3,), (1,))
+    assert p.period == 3
+    assert p.text == "531"
+
+
+def test_parse_letters():
+    p = parse("b97")
+    assert p.beats == ((11,), (9,), (7,))
+    assert p.balls() == 9
+
+
+def test_parse_rejects_junk():
+    with pytest.raises(SiteswapError):
+        parse("5-3")
+    with pytest.raises(SiteswapError):
+        parse("")
+
+
+def test_balls():
+    assert parse("3").balls() == 3
+    assert parse("441").balls() == 3
+    assert parse("52").balls() is None
+
+
+def test_valid_patterns():
+    for s in ["3", "441", "531", "51", "423", "97531", "0"]:
+        assert is_valid(parse(s)), s
+
+
+def test_collision():
+    probs = problems(parse("543"))
+    assert probs
+    assert any("beat" in x for x in probs)
+
+
+def test_bad_average():
+    assert problems(parse("52"))
