@@ -85,6 +85,9 @@ def cmd_sheet(args):
     except OSError as e:
         print(f"error: {e}", file=sys.stderr)
         return 1
+    if args.cols < 1 or args.rows < 1:
+        print("error: --cols and --rows must be at least 1", file=sys.stderr)
+        return 1
     entries, warnings = read_patterns(text)
     for w in warnings:
         print(f"warning: {w}", file=sys.stderr)
@@ -94,11 +97,13 @@ def cmd_sheet(args):
     pages = build_sheets(entries, title=args.title, cols=args.cols, rows=args.rows)
     base = args.output
     stem = base[:-4] if base.endswith(".svg") else base
+    per_page = args.cols * args.rows
     for i, svg in enumerate(pages, 1):
         path = base if len(pages) == 1 else f"{stem}-{i}.svg"
         with open(path, "w", encoding="utf-8") as f:
             f.write(svg)
-        print(f"wrote {path} ({min(len(entries) - (i - 1) * args.cols * args.rows, args.cols * args.rows)} patterns)")
+        on_page = min(per_page, len(entries) - (i - 1) * per_page)
+        print(f"wrote {path} ({on_page} patterns)")
     return 0
 
 

@@ -37,6 +37,21 @@ def test_example_file_is_all_valid():
     assert "a &amp; b" in pages[0]
 
 
+def test_cli_rejects_zero_columns(tmp_path):
+    from siteladder.cli import main
+    out = tmp_path / "x.svg"
+    assert main(["sheet", str(EXAMPLE), "-o", str(out), "--cols", "0"]) == 1
+    assert not out.exists()
+
+
+def test_cli_writes_numbered_pages(tmp_path):
+    from siteladder.cli import main
+    out = tmp_path / "s.svg"
+    assert main(["sheet", str(EXAMPLE), "-o", str(out)]) == 0
+    assert (tmp_path / "s-1.svg").exists()
+    assert (tmp_path / "s-2.svg").exists()
+
+
 def test_unique_clip_ids_per_page():
     entries, _ = read_patterns("3\n441\n531\n")
     svg = build_sheets(entries)[0]
