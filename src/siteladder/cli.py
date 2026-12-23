@@ -2,6 +2,7 @@ import argparse
 import sys
 
 from . import __version__
+from .render import ladder_svg
 from .siteswap import SiteswapError, parse, problems
 from .state import initial_state, is_ground, is_prime, state_sequence, state_text
 
@@ -42,6 +43,21 @@ def cmd_states(args):
     return 0
 
 
+def cmd_ladder(args):
+    try:
+        p = parse(args.pattern)
+        svg = ladder_svg(p, title=args.title)
+    except SiteswapError as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 1
+    if args.output in (None, "-"):
+        sys.stdout.write(svg)
+    else:
+        with open(args.output, "w", encoding="utf-8") as f:
+            f.write(svg)
+    return 0
+
+
 def build_parser():
     ap = argparse.ArgumentParser(prog="siteladder", description="siteswap tools")
     ap.add_argument("--version", action="version", version=__version__)
@@ -54,6 +70,12 @@ def build_parser():
     s = sub.add_parser("states", help="show the juggling state before each beat")
     s.add_argument("pattern")
     s.set_defaults(func=cmd_states)
+
+    l = sub.add_parser("ladder", help="draw a ladder diagram as SVG")
+    l.add_argument("pattern")
+    l.add_argument("-o", "--output", help="output file (default: stdout)")
+    l.add_argument("--title", help="heading instead of the siteswap")
+    l.set_defaults(func=cmd_ladder)
     return ap
 
 
