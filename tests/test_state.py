@@ -1,4 +1,6 @@
-from siteladder.siteswap import parse
+import pytest
+
+from siteladder.siteswap import SiteswapError, parse
 from siteladder.state import (initial_state, is_ground, is_prime, next_state,
                               state_sequence, state_text, track)
 
@@ -47,6 +49,20 @@ def test_track_531_balls_stay_in_orbit():
         again = [u for u in throws if u.ball == t.ball and u.beat == t.land]
         if t.land < 6:
             assert len(again) == 1
+
+
+def test_track_with_zeros():
+    lead, throws = track(parse("50505"), 10)
+    assert [t.beat for t in throws] == [0, 2, 4, 5, 7, 9]
+    assert len(lead) == 3
+    assert all(t.land >= 0 for t in lead)
+
+
+def test_next_state_mismatch():
+    with pytest.raises(SiteswapError):
+        next_state((1, 1, 1), (3, 3))
+    with pytest.raises(SiteswapError):
+        next_state((0, 1, 1), (3,))
 
 
 def test_hands_alternate():

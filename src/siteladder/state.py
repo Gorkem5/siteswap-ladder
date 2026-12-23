@@ -125,6 +125,8 @@ def track(p, nbeats):
     for b in range(nbeats):
         balls = landing.pop(b, [])
         real = [t for t in p.beats[b % n] if t]
+        if len(real) != len(balls):
+            raise SiteswapError(f"beat {b}: {len(balls)} ball(s) in hand, {len(real)} throws")
         for t, ball in zip(real, balls):
             throws.append(Throw(b, t, ball))
             landing.setdefault(b + t, []).append(ball)
