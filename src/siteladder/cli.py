@@ -39,7 +39,7 @@ def cmd_states(args):
         return 1
     print(f"beat  throw  state")
     for i, st in enumerate(seq):
-        print(f"{i:>4}  {''.join(str(t) for t in p.beats[i]):>5}  {state_text(st)}")
+        print(f"{i:>4}  {p.beat_text(i):>5}  {state_text(st)}")
     return 0
 
 
