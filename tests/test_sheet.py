@@ -44,6 +44,15 @@ def test_cli_rejects_zero_columns(tmp_path):
     assert not out.exists()
 
 
+def test_bom_and_crlf_file(tmp_path):
+    from siteladder.cli import main
+    src = tmp_path / "p.txt"
+    src.write_bytes(b"\xef\xbb\xbf531 | one-up\r\n441\r\n")
+    out = tmp_path / "o.svg"
+    assert main(["sheet", str(src), "-o", str(out)]) == 0
+    assert out.read_text(encoding="utf-8").count("<clipPath") == 2
+
+
 def test_cli_writes_numbered_pages(tmp_path):
     from siteladder.cli import main
     out = tmp_path / "s.svg"

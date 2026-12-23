@@ -80,7 +80,7 @@ def cmd_list(args):
 
 def cmd_sheet(args):
     try:
-        with open(args.file, encoding="utf-8") as f:
+        with open(args.file, encoding="utf-8-sig") as f:
             text = f.read()
     except OSError as e:
         print(f"error: {e}", file=sys.stderr)
