@@ -52,9 +52,13 @@ def ladder_group(p, x, y, w, h, uid=0, title=True):
 
     out.append(f'<g clip-path="url(#{clip_id})" fill="none" stroke-width="0.6" '
                'stroke-linecap="round">')
+    seen = {}
     for th in lead_in + throws:
-        xa, ya = hand_x(th.beat), row_y(th.beat)
-        xb, yb = hand_x(th.land), row_y(th.land)
+        # same height twice from one hand (e.g. [44]): nudge the later arcs sideways
+        nth = seen.get((th.beat, th.height), 0)
+        seen[(th.beat, th.height)] = nth + 1
+        xa, ya = hand_x(th.beat) + nth * 1.4, row_y(th.beat)
+        xb, yb = hand_x(th.land) + nth * 1.4, row_y(th.land)
         color = COLORS[th.ball % len(COLORS)]
         if th.height % 2:
             ym = (ya + yb) / 2
