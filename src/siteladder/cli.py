@@ -3,6 +3,7 @@ import sys
 
 from . import __version__
 from .render import ladder_svg
+from .search import generate
 from .siteswap import SiteswapError, parse, problems
 from .state import initial_state, is_ground, is_prime, state_sequence, state_text
 
@@ -58,6 +59,24 @@ def cmd_ladder(args):
     return 0
 
 
+def cmd_list(args):
+    try:
+        found = generate(args.balls, args.period, args.max, args.min, args.primes, args.limit)
+    except ValueError as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 1
+    for p in found:
+        if args.info:
+            kind = "prime" if is_prime(p) else "composite"
+            print(f"{p.text:<{args.period + 2}} {kind:<9} {state_text(initial_state(p))}")
+        else:
+            print(p.text)
+    if not found:
+        print("nothing found", file=sys.stderr)
+        return 1
+    return 0
+
+
 def build_parser():
     ap = argparse.ArgumentParser(prog="siteladder", description="siteswap tools")
     ap.add_argument("--version", action="version", version=__version__)
@@ -76,6 +95,16 @@ def build_parser():
     l.add_argument("-o", "--output", help="output file (default: stdout)")
     l.add_argument("--title", help="heading instead of the siteswap")
     l.set_defaults(func=cmd_ladder)
+
+    g = sub.add_parser("list", help="list all siteswaps for b balls, period n, max height h")
+    g.add_argument("-b", "--balls", type=int, required=True)
+    g.add_argument("-n", "--period", type=int, required=True)
+    g.add_argument("-m", "--max", type=int, required=True, help="highest throw")
+    g.add_argument("--min", type=int, default=0, help="lowest throw (1 drops patterns with 0s)")
+    g.add_argument("--primes", action="store_true", help="only prime patterns")
+    g.add_argument("--limit", type=int, help="stop after this many patterns")
+    g.add_argument("--info", action="store_true", help="add prime/composite and start state")
+    g.set_defaults(func=cmd_list)
     return ap
 
 
