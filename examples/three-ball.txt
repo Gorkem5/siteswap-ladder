@@ -1,0 +1,10 @@
+# three ball patterns, roughly in the order I learned them
+3        | cascade
+51       | high-low
+441      | the 441
+423      | 423 (composite)
+531      | one-up two-down
+522
+504      | with a pause
+45141    | five-beat
+97531    | long staircase

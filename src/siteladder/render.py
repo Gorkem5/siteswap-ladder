@@ -81,9 +81,12 @@ def ladder_group(p, x, y, w, h, uid=0, title=True):
         else:
             out.append(f'<circle cx="{_f(cx)}" cy="{_f(cy)}" r="0.7" fill="none" '
                        'stroke="#888" stroke-width="0.3"/>')
-        out.append(f'<text x="{_f(x + 1)}" y="{_f(cy + 1)}" font-size="2.6" fill="#999">{b}</text>')
+        small = min(2.6, dy * 0.8)
+        big = min(3.6, dy * 0.9)
+        out.append(f'<text x="{_f(x + 1)}" y="{_f(cy + small * 0.35)}" font-size="{_f(small)}" '
+                   f'fill="#999">{b}</text>')
         label = p.beat_text(b)
-        out.append(f'<text x="{_f(x + w - 1)}" y="{_f(cy + 1.4)}" font-size="3.6" '
+        out.append(f'<text x="{_f(x + w - 1)}" y="{_f(cy + big * 0.38)}" font-size="{_f(big)}" '
                    f'text-anchor="end" font-weight="bold" fill="#222">{escape(label)}</text>')
     return "\n".join(out), L
 

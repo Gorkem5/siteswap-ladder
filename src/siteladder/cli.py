@@ -4,6 +4,7 @@ import sys
 from . import __version__
 from .render import ladder_svg
 from .search import generate
+from .sheet import build_sheets, read_patterns
 from .siteswap import SiteswapError, parse, problems
 from .state import initial_state, is_ground, is_prime, state_sequence, state_text
 
@@ -77,6 +78,35 @@ def cmd_list(args):
     return 0
 
 
+def cmd_sheet(args):
+    try:
+        with open(args.file, encoding="utf-8") as f:
+            text = f.read()
+    except OSError as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 1
+    if args.cols < 1 or args.rows < 1:
+        print("error: --cols and --rows must be at least 1", file=sys.stderr)
+        return 1
+    entries, warnings = read_patterns(text)
+    for w in warnings:
+        print(f"warning: {w}", file=sys.stderr)
+    if not entries:
+        print("error: no usable patterns in file", file=sys.stderr)
+        return 1
+    pages = build_sheets(entries, title=args.title, cols=args.cols, rows=args.rows)
+    base = args.output
+    stem = base[:-4] if base.endswith(".svg") else base
+    per_page = args.cols * args.rows
+    for i, svg in enumerate(pages, 1):
+        path = base if len(pages) == 1 else f"{stem}-{i}.svg"
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(svg)
+        on_page = min(per_page, len(entries) - (i - 1) * per_page)
+        print(f"wrote {path} ({on_page} patterns)")
+    return 0
+
+
 def build_parser():
     ap = argparse.ArgumentParser(prog="siteladder", description="siteswap tools")
     ap.add_argument("--version", action="version", version=__version__)
@@ -95,6 +125,14 @@ def build_parser():
     l.add_argument("-o", "--output", help="output file (default: stdout)")
     l.add_argument("--title", help="heading instead of the siteswap")
     l.set_defaults(func=cmd_ladder)
+
+    sh = sub.add_parser("sheet", help="make A4 practice sheet(s) from a patterns file")
+    sh.add_argument("file")
+    sh.add_argument("-o", "--output", default="sheet.svg")
+    sh.add_argument("--title", default="Siteswap practice")
+    sh.add_argument("--cols", type=int, default=2)
+    sh.add_argument("--rows", type=int, default=3)
+    sh.set_defaults(func=cmd_sheet)
 
     g = sub.add_parser("list", help="list all siteswaps for b balls, period n, max height h")
     g.add_argument("-b", "--balls", type=int, required=True)
